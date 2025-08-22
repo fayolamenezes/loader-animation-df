@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exact Ellipse Loader</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: black;
+      margin: 0;
+    }
+
+    .loader {
+      position: relative;
+      width: 512px;   /* match SVG viewBox */
+      height: 512px;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg); /* start at top */
+    }
+
+    ellipse {
+      fill: none;
+      stroke-width: 6;
+      stroke-linecap: round;
+    }
+
+    .bg {
+      stroke: rgba(255, 255, 255, 0.15);
+    }
+
+    .progress {
+      stroke: white;
+    }
+
+    .number {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 4rem;
+      font-weight: 800;
+      color: white;
+      font-family: sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div class="loader">
+    <svg viewBox="0 0 512 512">
+      <!-- Background ellipse -->
+      <ellipse class="bg" cx="256" cy="256" rx="165" ry="160"></ellipse>
+      <!-- Progress ellipse -->
+      <ellipse class="progress" cx="256" cy="256" rx="165" ry="160"></ellipse>
+    </svg>
+    <div class="number">0</div>
+  </div>
+
+  <script>
+    const progressEllipse = document.querySelector(".progress");
+    const number = document.querySelector(".number");
+
+    const rx = 246; // horizontal radius
+    const ry = 180; // vertical radius
+
+    // Ramanujan’s approximation for ellipse perimeter
+    const h = Math.pow((rx - ry), 2) / Math.pow((rx + ry), 2);
+    const perimeter = Math.PI * (rx + ry) * (1 + (3 * h) / (10 + Math.sqrt(4 - 3 * h)));
+
+    progressEllipse.style.strokeDasharray = perimeter;
+    progressEllipse.style.strokeDashoffset = perimeter;
+
+    gsap.to(progressEllipse, {
+      strokeDashoffset: 0,
+      duration: 2,
+      ease: "power2.inOut"
+    });
+
+    gsap.to({ val: 0 }, {
+      val: 100,
+      duration: 2,
+      ease: "power2.inOut",
+      onUpdate: function () {
+        number.textContent = Math.round(this.targets()[0].val);
+      }
+    });
+  </script>
+</body>
+</html>
