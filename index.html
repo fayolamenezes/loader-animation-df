@@ -17,14 +17,14 @@
 
     .loader {
       position: relative;
-      width: 512px;   /* match SVG viewBox */
+      width: 512px;
       height: 512px;
     }
 
     svg {
       width: 100%;
       height: 100%;
-      transform: rotate(-90deg); /* start at top */
+      transform: rotate(-90deg);
     }
 
     ellipse {
@@ -39,6 +39,14 @@
 
     .progress {
       stroke: white;
+    }
+
+    /* The hollow orange inner ring */
+    .inner-ring {
+      fill: none;
+      stroke: #ca5122;
+      stroke-width: 60; /* thickness */
+      opacity: 0;
     }
 
     .number {
@@ -60,6 +68,8 @@
       <ellipse class="bg" cx="256" cy="256" rx="165" ry="160"></ellipse>
       <!-- Progress ellipse -->
       <ellipse class="progress" cx="256" cy="256" rx="165" ry="160"></ellipse>
+      <!-- Inner thick ring (shrunk radii so it hugs inside only) -->
+      <ellipse class="inner-ring" cx="256" cy="256" rx="135" ry="130"></ellipse>
     </svg>
     <div class="number">0</div>
   </div>
@@ -67,9 +77,10 @@
   <script>
     const progressEllipse = document.querySelector(".progress");
     const number = document.querySelector(".number");
+    const innerRing = document.querySelector(".inner-ring");
 
-    const rx = 246; // horizontal radius
-    const ry = 180; // vertical radius
+    const rx = 246;
+    const ry = 180;
 
     // Ramanujan’s approximation for ellipse perimeter
     const h = Math.pow((rx - ry), 2) / Math.pow((rx + ry), 2);
@@ -78,18 +89,26 @@
     progressEllipse.style.strokeDasharray = perimeter;
     progressEllipse.style.strokeDashoffset = perimeter;
 
+    // Animate ellipse progress
     gsap.to(progressEllipse, {
       strokeDashoffset: 0,
       duration: 2,
       ease: "power2.inOut"
     });
 
+    // Animate number counting up
     gsap.to({ val: 0 }, {
       val: 100,
       duration: 2,
       ease: "power2.inOut",
       onUpdate: function () {
         number.textContent = Math.round(this.targets()[0].val);
+      },
+      onComplete: function () {
+        // Sequence: fade out number, fade in orange ring, fade out outer white ellipse
+        gsap.to(number, { opacity: 0, duration: 0.5 });
+        gsap.to(innerRing, { opacity: 1, duration: 1, ease: "power2.inOut", delay: 0.2 });
+        gsap.to(progressEllipse, { opacity: 0, duration: 1, ease: "power2.inOut", delay: 0.5 });
       }
     });
   </script>
